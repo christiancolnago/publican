@@ -1,7 +1,7 @@
 {
   "appId": "it.chriszimbu.publican",
   "appName": "The Publican",
-  "versionName": "1.0.21",
+  "versionName": "1.0.23",
   "testMode": false,
   "removeAdsProductId": "remove_ads",
   "admob": {

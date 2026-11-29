@@ -112,6 +112,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
 #kegBtn.spill:not(.go){background:radial-gradient(circle at 35% 30%,#a8dcff,#2a78c9 70%);border-color:#143d70;box-shadow:0 5px 0 #0c2a52,0 8px 18px rgba(0,0,0,.5);animation:none}
 body.keg #kegBtn{display:flex} body.keg #row,body.keg #picker,body.keg #tiltStrip{display:none !important}
 @media (max-height: 700px) { #kegBtn { width: 92px; height: 92px; font-size: 15px; } }
+body.malto #queue, body.malto #order { display: none !important; }
+#maltoGo{position:sticky;bottom:10px;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.65)}
+#kegBtn.malto:not(.go){background:radial-gradient(circle at 35% 30%,#ffe08a,#e0901a 70%);border-color:#7a4a08;color:#2a1600;box-shadow:0 5px 0 #4d2f05,0 8px 18px rgba(0,0,0,.5);animation:kegPulse .55s ease-in-out infinite alternate}
 #pour.on { transform: translateY(3px); box-shadow: 0 2px 0 #5e4310; background: radial-gradient(circle at 35% 30%, #fff0b0, #e8a62c 70%); }
 #tiltStrip { position: absolute; left: 0; width: 76px; top: 38%; height: 44%; touch-action: none; }
 #tiltStrip.off { pointer-events: none; }
@@ -406,6 +409,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
   <!-- NEGOZIO / OBIETTIVI / BONUS GIORNALIERO -->
   <div class="screen" id="scrShop" hidden><div class="panel" id="shopPanel"></div></div>
   <div class="screen" id="scrTips" hidden><div class="panel" id="tipsPanel"></div></div>
+  <div class="screen" id="scrMalto" hidden style="justify-content:flex-start"><div class="panel" id="maltoPanel"></div></div>
   <div class="screen" id="scrBoard" hidden style="justify-content:flex-start"><div class="panel" id="boardPanel"></div></div>
   <div class="screen" id="scrAch" hidden><div class="panel" id="achPanel"></div></div>
   <div class="screen" id="scrDaily" hidden><div class="panel" id="dailyPanel"></div></div>
@@ -1973,6 +1977,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     ['keg',     '🛢', 'keg',        [1, 3, 5, 10, 20],                          [5, 10, 15, 30, 60]],
     ['kegFast', '⚡', 'kegFast',    [1, 3, 5, 10],                              [6, 12, 20, 40]],
     ['spent',   '💸', 'spent',      [100, 300, 600, 1000],                      [5, 10, 20, 40]],
+    ['malto',   '🎓', 'malto',      [1],                                        [20]],
   ];
   const ACH = [];
   FAMS.forEach((f) => f[3].forEach((goal, i) => ACH.push({ id: f[0] + '_' + goal, fam: f[0], tier: i, icon: f[1], stat: f[2], goal, reward: f[4][i], d: f[0] })));
@@ -2152,6 +2157,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
   Object.keys(S9).forEach((l) => Object.assign(BB.I18n.dict[l], S9[l]));
   const SUPD = {"it": {"upd.tx": "Controlla se hai l'ultima versione del gioco.", "upd.go": "Apri Google Play"}, "en": {"upd.tx": "Check that you have the latest version of the game.", "upd.go": "Open Google Play"}, "fr": {"upd.tx": "Vérifie que tu as la dernière version du jeu.", "upd.go": "Ouvrir Google Play"}, "de": {"upd.tx": "Prüfe, ob du die neueste Version des Spiels hast.", "upd.go": "Google Play öffnen"}};
   Object.keys(SUPD).forEach((l) => Object.assign(BB.I18n.dict[l], SUPD[l]));
+  const SMALTO = {"it": {"malto.f0": "14,5 °P!", "malto.f1": "Legge del 1962!", "malto.f2": "Non è uno stile!", "malto.f3": "Non vuol dire doppio malto!", "malto.f4": "Sono gradi Plato!", "malto.f5": "Zuccheri del mosto!", "malto.f6": "Non è più forte!", "malto.f7": "Non è più scura!", "malto.f8": "Non è una ricetta!", "malto.f9": "Solo in Italia!", "malto.f10": "Art. 2, L. 1354!", "malto.f11": "Densità 1,059!", "malto.f12": "Il malto non raddoppia!", "malto.f13": "Chiedi lo stile!", "malto.f14": "Pils? Helles? IPA?", "malto.say": "Una doppio malto!", "malto.btn": "SPIEGA!", "malto.hint": "Tocca SPIEGA velocemente!", "malto.alert": "SPIEGAGLIELO!", "malto.aha": "Ah, ecco!", "malto.done": "LEZIONE DI BIRRA!", "malto.cardTitle": "Doppio malto: cos'è davvero", "malto.reward": "+{n} monete", "malto.src": "Fonti: Legge 16 agosto 1962, n. 1354 (art. 2); Il Post, 2019.", "malto.tip": "Che cos'è: «Doppio malto» non è uno stile birrario né una ricetta, ma una denominazione di vendita prevista dalla legge italiana del 1962 (L. 16 agosto 1962, n. 1354, art. 2), basata sui gradi Plato.\nGradi Plato: Misurano gli zuccheri disciolti nel mosto prima della fermentazione. È il parametro che usa la legge.\nLe soglie di legge: «birra» oltre 10,5 °P e oltre 3,5% vol.; «birra speciale» almeno 12,5 °P; «birra doppio malto» almeno 14,5 °P (e oltre 3,5% vol.); «birra leggera/light» da 5 a 10,5 °P con 1,2–3,5% vol.; «analcolica» da 3 a 8 °P fino a 1,2% vol.\nIn densità: 14,5 °P corrispondono a una densità iniziale di circa 1,059 (conversione approssimata).\nCosa non vuol dire: Non significa il doppio del malto, né una birra più forte, più scura o migliore. Tra zuccheri del mosto e alcol finale non c'è una relazione stretta (decide la fermentazione) e il colore dipende dai cereali usati.\nCome chiederla: Il termine si usa solo in Italia; in un pub inglese chiedere una «double malt» non indica una birra precisa. Nell'uso comune è passato, a torto, a indicare le birre più pregiate o più forti. Meglio chiedere per stile: Pils, Helles, Bock, IPA, Stout, Tripel...", "ach.fam.malto": "Lezione di birra", "ach.d.malto": "Completa l'imprevisto del doppio malto"}, "en": {"malto.f0": "14.5 °P!", "malto.f1": "1962 law!", "malto.f2": "It's not a style!", "malto.f3": "It doesn't mean double malt!", "malto.f4": "It's Plato degrees!", "malto.f5": "Wort sugars!", "malto.f6": "Not stronger!", "malto.f7": "Not darker!", "malto.f8": "Not a recipe!", "malto.f9": "Only in Italy!", "malto.f10": "Art. 2, Law 1354!", "malto.f11": "Gravity 1.059!", "malto.f12": "Malt isn't doubled!", "malto.f13": "Ask for a style!", "malto.f14": "Pils? Helles? IPA?", "malto.say": "A double malt!", "malto.btn": "EXPLAIN!", "malto.hint": "Tap EXPLAIN fast!", "malto.alert": "EXPLAIN IT TO HIM!", "malto.aha": "Ah, I see!", "malto.done": "BEER LESSON!", "malto.cardTitle": "Double malt: what it really is", "malto.reward": "+{n} coins", "malto.src": "Sources: Italian Law no. 1354 of 16 August 1962 (art. 2); Il Post, 2019.", "malto.tip": "What it is: «Doppio malto» (double malt) is not a beer style or a recipe. It is a sales designation set by Italian law in 1962 (Law no. 1354 of 16 August 1962, art. 2), based on degrees Plato.\nDegrees Plato: They measure the sugars dissolved in the wort before fermentation. This is the parameter the law uses.\nThe legal thresholds: «birra» (beer) above 10.5 °P and above 3.5% ABV; «birra speciale» at least 12.5 °P; «birra doppio malto» at least 14.5 °P (and above 3.5% ABV); «birra leggera/light» from 5 to 10.5 °P with 1.2–3.5% ABV; «analcolica» (non-alcoholic) from 3 to 8 °P up to 1.2% ABV.\nIn gravity terms: 14.5 °P corresponds to an original gravity of about 1.059 (approximate conversion).\nWhat it does not mean: It does not mean double the malt, nor a stronger, darker or better beer. Wort sugars and final alcohol are not tightly linked (fermentation decides), and colour comes from the grains used.\nHow to ask: The term is used only in Italy; in an English pub, asking for a «double malt» does not name a specific beer. In everyday speech it has come to mean, wrongly, the finer or stronger beers. Better to ask by style: Pils, Helles, Bock, IPA, Stout, Tripel...", "ach.fam.malto": "Beer lesson", "ach.d.malto": "Complete the double-malt surprise"}, "fr": {"malto.f0": "14,5 °P !", "malto.f1": "Loi de 1962 !", "malto.f2": "Ce n'est pas un style !", "malto.f3": "Ça ne veut pas dire double malt !", "malto.f4": "Ce sont des degrés Plato !", "malto.f5": "Sucres du moût !", "malto.f6": "Pas plus forte !", "malto.f7": "Pas plus foncée !", "malto.f8": "Ce n'est pas une recette !", "malto.f9": "Seulement en Italie !", "malto.f10": "Art. 2, loi 1354 !", "malto.f11": "Densité 1,059 !", "malto.f12": "Le malt n'est pas doublé !", "malto.f13": "Demande un style !", "malto.f14": "Pils ? Helles ? IPA ?", "malto.say": "Une double malt !", "malto.btn": "EXPLIQUE !", "malto.hint": "Touche EXPLIQUE vite !", "malto.alert": "EXPLIQUE-LUI !", "malto.aha": "Ah, voilà !", "malto.done": "LEÇON DE BIÈRE !", "malto.cardTitle": "Double malt : ce que c'est vraiment", "malto.reward": "+{n} pièces", "malto.src": "Sources : loi italienne n° 1354 du 16 août 1962 (art. 2) ; Il Post, 2019.", "malto.tip": "Ce que c'est : « Doppio malto » (double malt) n'est ni un style de bière ni une recette. C'est une dénomination de vente fixée par la loi italienne de 1962 (loi n° 1354 du 16 août 1962, art. 2), fondée sur les degrés Plato.\nDegrés Plato : Ils mesurent les sucres dissous dans le moût avant la fermentation. C'est le paramètre utilisé par la loi.\nLes seuils légaux : « birra » (bière) au-dessus de 10,5 °P et de 3,5 % vol. ; « birra speciale » au moins 12,5 °P ; « birra doppio malto » au moins 14,5 °P (et plus de 3,5 % vol.) ; « birra leggera/light » de 5 à 10,5 °P avec 1,2–3,5 % vol. ; « analcolica » (sans alcool) de 3 à 8 °P jusqu'à 1,2 % vol.\nEn densité : 14,5 °P correspondent à une densité initiale d'environ 1,059 (conversion approximative).\nCe que ça ne veut pas dire : Ni le double de malt, ni une bière plus forte, plus foncée ou meilleure. Les sucres du moût et l'alcool final ne sont pas étroitement liés (la fermentation décide) et la couleur vient des céréales utilisées.\nComment la demander : Le terme n'est utilisé qu'en Italie ; dans un pub anglais, « double malt » ne désigne aucune bière précise. Dans l'usage courant, il en est venu à désigner, à tort, les bières plus raffinées ou plus fortes. Mieux vaut demander par style : Pils, Helles, Bock, IPA, Stout, Tripel...", "ach.fam.malto": "Leçon de bière", "ach.d.malto": "Terminez l'imprévu du double malt"}, "de": {"malto.f0": "14,5 °P!", "malto.f1": "Gesetz von 1962!", "malto.f2": "Kein Bierstil!", "malto.f3": "Heißt nicht doppeltes Malz!", "malto.f4": "Das sind Grad Plato!", "malto.f5": "Würzezucker!", "malto.f6": "Nicht stärker!", "malto.f7": "Nicht dunkler!", "malto.f8": "Kein Rezept!", "malto.f9": "Nur in Italien!", "malto.f10": "Art. 2, Gesetz 1354!", "malto.f11": "Dichte 1,059!", "malto.f12": "Das Malz verdoppelt sich nicht!", "malto.f13": "Frag nach dem Stil!", "malto.f14": "Pils? Helles? IPA?", "malto.say": "Ein Doppelmalz!", "malto.btn": "ERKLÄR!", "malto.hint": "Tippe schnell auf ERKLÄR!", "malto.alert": "ERKLÄR’S IHM!", "malto.aha": "Ach so!", "malto.done": "BIERLEKTION!", "malto.cardTitle": "Doppelmalz: was es wirklich ist", "malto.reward": "+{n} Münzen", "malto.src": "Quellen: Italienisches Gesetz Nr. 1354 vom 16. August 1962 (Art. 2); Il Post, 2019.", "malto.tip": "Was es ist: „Doppio malto“ (Doppelmalz) ist weder ein Bierstil noch ein Rezept. Es ist eine Verkaufsbezeichnung des italienischen Gesetzes von 1962 (Gesetz Nr. 1354 vom 16. August 1962, Art. 2), die auf Grad Plato beruht.\nGrad Plato: Sie messen den im Sud gelösten Zucker vor der Gärung. Das ist der Wert, den das Gesetz verwendet.\nDie gesetzlichen Grenzen: „birra“ (Bier) über 10,5 °P und über 3,5 % vol.; „birra speciale“ mindestens 12,5 °P; „birra doppio malto“ mindestens 14,5 °P (und über 3,5 % vol.); „birra leggera/light“ von 5 bis 10,5 °P mit 1,2–3,5 % vol.; „analcolica“ (alkoholfrei) von 3 bis 8 °P bis 1,2 % vol.\nAls Dichte: 14,5 °P entsprechen einer Stammwürzedichte von etwa 1,059 (ungefähre Umrechnung).\nWas es nicht bedeutet: Es heißt nicht doppelt so viel Malz und auch nicht, dass das Bier stärker, dunkler oder besser ist. Zucker in der Würze und Endalkohol hängen nicht eng zusammen (die Gärung entscheidet), und die Farbe kommt vom Getreide.\nWie man es bestellt: Der Begriff wird nur in Italien benutzt; in einem englischen Pub nennt „double malt“ kein bestimmtes Bier. Im Alltag steht er fälschlich für edlere oder stärkere Biere. Besser nach dem Stil fragen: Pils, Helles, Bock, IPA, Stout, Tripel...", "ach.fam.malto": "Bierlektion", "ach.d.malto": "Schließe die Doppelmalz-Überraschung ab"}};
+  Object.keys(SMALTO).forEach((l) => Object.assign(BB.I18n.dict[l], SMALTO[l]));
   const S10 = {"it": {"set.privacy": "Preferenze privacy e pubblicità", "priv.none": "Nessuna opzione disponibile al momento."}, "en": {"set.privacy": "Privacy and ads preferences", "priv.none": "No options available right now."}, "fr": {"set.privacy": "Préférences de confidentialité et publicité", "priv.none": "Aucune option disponible pour le moment."}, "de": {"set.privacy": "Datenschutz- und Werbeeinstellungen", "priv.none": "Derzeit keine Optionen verfügbar."}};
   Object.keys(S10).forEach((l) => Object.assign(BB.I18n.dict[l], S10[l]));
   const S6 = {"it": {"res.lost1": "Cliente perso · perdi un cuore ♥", "res.lost2": "Cliente perso · perdi un cuore ♥", "tut.hud.lives": "Cuori: ogni cliente che scappa o birra sbagliata ti costa un cuore. I cuori NON si rigenerano passando di livello.", "upg.heart.n": "Quarto cuore", "upg.heart.d": "+1 cuore permanente (acquisto unico)", "fail.video": "Guarda un video: riprova il livello con tutti i cuori", "fail.save": "Concludi e salva il record", "fail.over": "Serie conclusa", "fail.note": "Con il video la serie continua. Se concludi, riparti da zero.", "ser.pending": "La tua serie in corso ({n} pt) diventa un record se la concludi e supera il tuo migliore."}, "en": {"res.lost1": "Customer lost · you lose a heart ♥", "res.lost2": "Customer lost · you lose a heart ♥", "tut.hud.lives": "Hearts: every customer who leaves or wrong beer costs you a heart. Hearts do NOT refill between levels.", "upg.heart.n": "Fourth heart", "upg.heart.d": "+1 permanent heart (one-time purchase)", "fail.video": "Watch a video: retry the level with all hearts", "fail.save": "Finish and save your record", "fail.over": "Streak over", "fail.note": "With the video your streak goes on. If you finish, you start from zero.", "ser.pending": "Your current streak ({n} pts) becomes a record if you finish it and it beats your best."}, "fr": {"res.lost1": "Client perdu · tu perds un cœur ♥", "res.lost2": "Client perdu · tu perds un cœur ♥", "tut.hud.lives": "Cœurs : chaque client qui part ou bière ratée te coûte un cœur. Les cœurs ne se rechargent PAS entre les niveaux.", "upg.heart.n": "Quatrième cœur", "upg.heart.d": "+1 cœur permanent (achat unique)", "fail.video": "Regarde une vidéo : refais le niveau avec tous les cœurs", "fail.save": "Terminer et enregistrer le record", "fail.over": "Série terminée", "fail.note": "Avec la vidéo, ta série continue. Si tu termines, tu repars de zéro.", "ser.pending": "Ta série en cours ({n} pts) devient un record si tu la termines et dépasses ton meilleur score."}, "de": {"res.lost1": "Gast verloren · du verlierst ein Herz ♥", "res.lost2": "Gast verloren · du verlierst ein Herz ♥", "tut.hud.lives": "Herzen: Jeder Gast, der geht, oder falsch gezapfte Bier kostet ein Herz. Die Herzen füllen sich beim Levelwechsel NICHT auf.", "upg.heart.n": "Viertes Herz", "upg.heart.d": "+1 dauerhaftes Herz (einmaliger Kauf)", "fail.video": "Video ansehen: Level mit allen Herzen wiederholen", "fail.save": "Beenden und Rekord speichern", "fail.over": "Serie beendet", "fail.note": "Mit dem Video geht deine Serie weiter. Beendest du sie, startest du bei null.", "ser.pending": "Deine laufende Serie ({n} Pkt) wird zum Rekord, wenn du sie beendest und deine Bestmarke schlägst."}};
@@ -2247,6 +2254,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       const lv = this.session.level; this.kegUsed = !(lv >= 2 && lv % 2 === 0);
       this.spillRnd = BB.rng(((this.session.seed * 13 + this.session.level * 7 + 5) >>> 0) || 1); // imprevisto birra rovesciata: livelli dispari da 3 in poi
       this.spill = { on: false, wait: false, t: 0, waitT: 0, taps: 0, need: 15, fill: 0, foam: 0, styleId: null, glassId: null };
+      this.malto = { on: false, wait: false, t: 0, waitT: 0, taps: 0, need: 13, arm: 0, coins: 0, done: false }; // imprevisto «doppio malto»: una volta per ogni partita del livello 3
+      this.maltoCust = { id: 'malto-guest', name: 'Gino', type: 'normal' };
       this.spillUsed = !(lv >= 3 && lv % 2 === 1); this.spillAtPour = lv === 3 ? 2 : 2 + Math.floor(this.spillRnd() * 3); this.spillAt = 0.35 + this.spillRnd() * 0.25;
       this.kegAtPour = lv === 2 ? 3 : 2 + Math.floor(this.kegRnd() * 3); this.kegArm = -1; this.pourCount = 0; this.levelCoins = 0; this.lvl = { score: 0, served: 0 }; // scatta entro 1 s dall'inizio di una spillatura
       const R = this.rules;
@@ -2299,6 +2308,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     // il giocatore tocca un cliente della coda: prende l'ordine (si può cambiare finché non ha scelto il bicchiere)
     selectCustomer(id) {
       if (this.state !== 'select' && this.state !== 'choose') return false;
+      if (this.malto && (this.malto.on || this.malto.wait)) return false; // durante il «doppio malto» la coda è in pausa
       const c = this.queue.find((x) => x.id === id);
       if (!c) return false;
       if (this.order === c) { // secondo tocco: torna alla coda
@@ -2356,6 +2366,45 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       sp.wait = false; this.model = new BB.PourModel(this.glass, this.style, this.order, {}); // bicchiere nuovo, stesso ordine
       this.emit('spillResume'); return true;
     }
+    // ---------- imprevisto: il cliente del «doppio malto» (una volta sola in tutta la partita, al livello 3) ----------
+    // Il cliente arriva da solo al banco: non è in coda, non ha timer di pazienza e non conta per superare il livello.
+    // Finché dura, la coda è ferma (nessuno perde pazienza). Si ripete mai più dopo averlo completato (stats.malto).
+    _maltoReady() {
+      const s = this.session; if (!s || s.bonus || s.level !== 3) return false;
+      const m = this.malto; if (!m || m.on || m.wait) return false;
+      if (m.done) return false;
+      if (this.state !== 'select' || this.order) return false;
+      if (!this.lvl || this.lvl.served < 1) return false; // dopo il primo cliente servito
+      if (this.keg && (this.keg.empty || this.keg.wait)) return false;
+      if (this.spill && (this.spill.on || this.spill.wait)) return false;
+      return true;
+    }
+    _tickMalto(dt) {
+      const m = this.malto; if (!m) return;
+      if (m.on) { m.t += dt; return; }
+      if (m.wait) { m.waitT += dt; return; }
+      if (!this._maltoReady()) { m.arm = 0; return; }
+      m.arm += dt; if (m.arm < 0.9) return;
+      m.on = true; m.t = 0; m.waitT = 0; m.taps = 0; m.need = 12 + Math.floor(Math.random() * 4); // 12-15 tap
+      this.emit('maltoStart', {});
+    }
+    maltoTap() {
+      const m = this.malto;
+      if (!m || !m.on || m.wait || m.t < 2.0 || this.state === 'paused') return false;
+      m.taps++;
+      if (m.taps < m.need) { this.emit('maltoTap', { p: m.taps / m.need, i: m.taps - 1 }); return true; }
+      m.on = false; m.wait = true; m.waitT = 0;
+      const first = !((BB.Meta.stats(this.save).malto | 0) > 0), fast = m.t - 2.0 <= 9, coins = first ? 25 + (fast ? 5 : 0) : 5; m.coins = coins; m.done = true;
+      this.progress.coins += coins; this.levelCoins = (this.levelCoins | 0) + coins;
+      const st = BB.Meta.stats(this.save); st.malto = (st.malto | 0) + 1; this.save.save();
+      this.emit('maltoTap', { p: 1, i: m.taps - 1 });
+      this.emit('maltoDone', { coins, fast }); this._announce();
+      return true;
+    }
+    maltoContinue() {
+      const m = this.malto; if (!m || !m.wait || m.waitT < 3.0 || this.state === 'paused') return false;
+      m.wait = false; m.arm = 0; this.emit('maltoResume'); return true;
+    }
     kegTap() { // ogni tocco avvicina il fusto nuovo; al terzo è collegato
       const k = this.keg;
       if (!k || !k.empty || k.wait || this.state === 'paused') return false;
@@ -2389,7 +2438,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     update(dt, input) {
       if (this.state === 'select' || this.state === 'choose' || this.state === 'play' || this.state === 'settling' || this.state === 'result') this._lb().run.secs += dt; // tempo di gioco della serie
       if (this.state === 'select' || this.state === 'choose' || this.state === 'play') { const evt = (this.keg && (this.keg.empty || this.keg.wait)) || (this.spill && (this.spill.on || this.spill.wait)); // durante un imprevisto la coda avanza più lentamente
-        this._tickQueue(evt ? dt * 0.4 : dt); this._tickKeg(dt); this._tickSpill(dt); }
+        const mal = this.malto && (this.malto.on || this.malto.wait); // «doppio malto»: la coda è ferma, nessuno perde pazienza
+        if (!mal) this._tickQueue(evt ? dt * 0.4 : dt);
+        this._tickKeg(dt); this._tickSpill(dt); this._tickMalto(dt); }
       if (this.state === 'play') {
         if (this.spill && (this.spill.on || this.spill.wait)) return; // birra rovesciata: tutto fermo finché non si pulisce
         const open = !!input.open && !(this.keg && (this.keg.empty || this.keg.wait)); // fusto vuoto: la birra non scende
@@ -2728,6 +2779,14 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
         case 'error': // sbrodolata sul bancone
           this._noise(0, 0.28, 'bandpass', 1800, 350, 0.28, 0.7, this.pink); this._noise(0, 0.12, 'highpass', 3000, 3000, 0.12);
           [0.05, 0.11, 0.2].forEach((d) => this._bubble(d, 300 + Math.random() * 400, 0.05, 0.08)); this._tone(140, 0.22, 'sine', 0.14, 0, 70); break;
+        case 'maltoPunch': // pugno sul banco di legno
+          this._tone(78, 0.2, 'sine', 0.5, 0, 42); this._noise(0, 0.07, 'lowpass', 1100, 260, 0.3); this._tone(310, 0.05, 'triangle', 0.14, 0, 180); this._glass(2300, 0.025, 0.01, 0.35); break;
+        case 'swoosh': // il fumetto che vola
+          this._noise(0, 0.26, 'bandpass', 500, 3800, 0.15, 0.9); this._noise(0.02, 0.2, 'highpass', 2500, 4200, 0.05); break;
+        case 'maltoBoom': // la bolla esplode
+          this._tone(150, 0.16, 'sine', 0.3, 0, 60); this._noise(0, 0.09, 'highpass', 2800, 2800, 0.25); this._noise(0.02, 0.3, 'bandpass', 3800, 1500, 0.12, 0.8); break;
+        case 'maltoDing': // la lampadina si accende
+          this._glass(2600, 0.06, 0, 1.1); [880, 1320, 1760].forEach((f, i) => this._tone(f, 0.28, 'triangle', 0.08, 0.04 + i * 0.1)); break;
         case 'happy': this._tone(660, 0.1, 'sine', 0.12); this._tone(990, 0.16, 'sine', 0.1, 0.09); break;
         case 'meh': this._tone(440, 0.14, 'sine', 0.1); this._tone(392, 0.2, 'sine', 0.09, 0.12); break;
         case 'angry': this._tone(120, 0.32, 'sawtooth', 0.06, 0, 85); this._noise(0, 0.25, 'lowpass', 500, 200, 0.1, 0.6, this.pink); break;
@@ -2818,6 +2877,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       this.geoCache = {}; this.bubbles = []; this.drops = []; this.splash = []; this.puddle = 0;
       this.enterT = 1; this.rng = BB.rng(77); this.foamSeeds = []; this.glassId = null;
       this.kegS = 0; this.kegTarget = 0; this.kegA = 0; this.kegT = 0; this.kegHold = 0; this.kegFlash = 0;
+      this.sfx = null; this.maltoReset(); this.mA = 0;
       this.shake = 0; this.lastSpill = 0; this.fx = []; this.motes = null; this._amb = null; this._ambKey = '';
       this.resize();
     }
@@ -3034,6 +3094,149 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       } else if (sp.wait) {
         c.font = '800 ' + Math.round(Math.min(36, W * 0.09)) + 'px ' + FONT; c.fillStyle = '#7dffa8'; const t = BB.I18n.t('spill.done'); c.strokeText(t, W / 2, my); c.fillText(t, W / 2, my);
       }
+      c.restore();
+    }
+    // ---------- imprevisto: il cliente del «doppio malto» (scena disegnata qui; una gag per tutti, nessuna violenza) ----------
+    maltoReset() { this.mA = 0.001; this.mHold = 0; this.mT = 0; this.mFacts = []; this.mPuffs = []; this.mShards = []; this.mSparks = []; this.mRing = []; this.mHit = 0; this.mFist = 0; this.mBubHit = 0; this.mP = 0; this.mPS = 0; this.mBox = null; this.mSm = 0; this.mFlags = {}; this.mGl = [{ y: 0, vy: 0 }, { y: 0, vy: 0 }, { y: 0, vy: 0 }]; }
+    maltoHit(i, p) {
+      this.mFacts.push({ t: 0, dur: 0.46, rot: (Math.random() - 0.5) * 0.4, col: ['#ffd36a', '#ff9a4a', '#7dffa8', '#7cc8ff'][i % 4], txt: BB.I18n.t('malto.f' + (i % 15)) });
+      this.mP = p; this.mFist = 1; this.mHit = 1; this.mRing.push({ t: 0 });
+      this.mGl.forEach((gl) => { gl.vy = -(300 + Math.random() * 190); });
+    }
+    maltoFinal() { // la bolla «doppio malto» esplode (nessuno viene colpito: sono i fumetti di sapere a stordirlo)
+      this.mFacts = []; const b = this.mBox; if (!b) return;
+      for (let i = 0; i < 22; i++) { const ang = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.mShards.push({ x: b.x + (Math.random() - 0.5) * b.w, y: b.y + (Math.random() - 0.5) * b.h, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 60, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 5 + Math.random() * 9, life: 1 }); }
+    }
+    drawMaltoScene(game, dt) {
+      const m = game.malto; if (!m) return;
+      if (m.on || m.wait) this.mA = Math.min(1, (this.mA || 0) + dt * 5);
+      else if (this.mHold > 0) { this.mHold -= dt; this.mA = Math.max(0, this.mHold / 0.3); }
+      else { this.mA = 0; return; }
+      if (this.mA <= 0.003) return;
+      const c = this.ctx, W = this.W, H = this.H, a = this.mA, v = game.venue, fin = !!m.wait;
+      const pd = game.state === 'paused' ? 0 : Math.min(dt, 0.05); this.mT += pd;       // da fermo se il gioco è in pausa
+      const tt = fin ? 9 : m.t, wt = fin ? m.waitT : 0, mt = this.mT;
+      const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+      const cy = H * 0.8, R = Math.max(22, Math.min(W * 0.105, H * 0.062, 44)), headY = cy - R * 2.25, px = W * 0.22, rest = W * 0.78;
+      const T = (k, o) => BB.I18n.t(k, o), rnd = Math.random;
+      const once = (k, cond, fn) => { if (cond && !this.mFlags[k]) { this.mFlags[k] = 1; fn(); } };
+      const sfx = (n) => { if (this.sfx) this.sfx(n); };
+      // tempi: arrivo (0-1 s), bolla (1 s), furia (1.4-1.9 s), tap dai 2 s; finale: bolla esplosa, stordimento, lampadina (1.5 s), il cliente esce (2.2-3 s)
+      const fury = fin ? 1 - ease((wt - 0.4) / 0.9) : ease((tt - 1.4) / 0.5);
+      let custX = rest + (1 - ease(tt / 1.0)) * (W * 0.45); if (fin) custX = rest + ease((wt - 2.2) / 0.8) * (W * 0.55);
+      const walking = (!fin && tt < 1.0) || (fin && wt > 2.2 && wt < 3.0);
+      once('pop', !fin && tt >= 1.0, () => sfx('pick'));
+      once('fury', !fin && tt >= 1.5, () => { sfx('angry'); sfx('maltoPunch'); this.mFist = 1; this.mHit = 0.7; this.mRing.push({ t: 0 }); this.mGl.forEach((gl) => { gl.vy = -(260 + rnd() * 160); }); });
+      once('ding', fin && wt >= 1.5, () => sfx('maltoDing'));
+      // fisica leggera
+      this.mHit = Math.max(0, this.mHit - pd * 2.2); this.mFist = Math.max(0, this.mFist - pd * 3.2); this.mBubHit = Math.max(0, this.mBubHit - pd * 3);
+      this.mPS += (this.mP - this.mPS) * Math.min(1, pd * 8);
+      this.mGl.forEach((gl) => { if (gl.y < 0 || gl.vy < 0) { gl.vy += 2200 * pd; gl.y += gl.vy * pd; if (gl.y >= 0) { gl.y = 0; gl.vy = 0; } } });
+      c.save(); c.globalAlpha = a;
+      this.drawVenue(v);
+      // ----- lavagna (trema a ogni colpo)
+      { const bw = Math.min(W * 0.58, 250), bh = bw * 0.5, bx = W / 2, by = Math.max(H * 0.17, 56 + bh * 0.5 + 10);
+        c.save(); c.translate(bx + Math.sin(mt * 70) * this.mHit * 5, by); c.rotate(Math.sin(mt * 55) * this.mHit * 0.06);
+        c.fillStyle = '#5a3a1e'; this._rr(-bw / 2 - 7, -bh / 2 - 7, bw + 14, bh + 14, 6); c.fill(); c.fillStyle = '#1f2b25'; this._rr(-bw / 2, -bh / 2, bw, bh, 3); c.fill();
+        c.fillStyle = 'rgba(240,236,220,0.9)'; c.font = '700 ' + Math.round(bh * 0.3) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('MENU', 0, -bh * 0.1);
+        c.strokeStyle = 'rgba(240,236,220,0.55)'; c.lineWidth = 2; [0.12, 0.27, 0.4].forEach((f, k) => { c.beginPath(); c.moveTo(-bw * (0.3 - k * 0.02), bh * f); c.lineTo(bw * (0.3 - k * 0.05), bh * f); c.stroke(); });
+        c.restore(); }
+      // ----- personaggi (busto su tela a parte per poter tingere di rosso il publican)
+      const dpr = this.dpr || 1, ow = Math.ceil(R * 6), oh = Math.ceil(R * 5.3), anchor = R * 2.2;
+      const off = this._mOff || (this._mOff = document.createElement('canvas'));
+      if (off.width !== ow * dpr || off.height !== oh * dpr) { off.width = ow * dpr; off.height = oh * dpr; }
+      const oc = off.getContext('2d');
+      const av = (look, x, y, mood, tint, opts, tm) => {
+        oc.setTransform(dpr, 0, 0, dpr, 0, 0); oc.clearRect(0, 0, ow, oh); oc.globalAlpha = 1;
+        BB.Avatar.draw(oc, look, ow / 2, anchor, R, mood, tm, opts);
+        if (tint > 0.01) { oc.globalCompositeOperation = 'source-atop'; oc.fillStyle = 'rgba(255,24,12,' + (0.55 * tint) + ')'; oc.fillRect(0, 0, ow, oh); oc.globalCompositeOperation = 'source-over'; }
+        c.drawImage(off, x - ow / 2, y - anchor, ow, oh);
+      };
+      const look = this.player && this.player.look;
+      c.fillStyle = 'rgba(0,0,0,0.25)'; [px, custX].forEach((sx) => { c.beginPath(); c.ellipse(sx, cy - 2, R * 1.5, R * 0.26, 0, 0, 7); c.fill(); });
+      if (look) av(look, px + Math.sin(mt * 55) * fury * 1.6, headY, fury > 0.15 ? 'angry' : 'neutral', fury, null, mt);
+      const bob = walking ? Math.abs(Math.sin(mt * 11)) * -4 : 0, cmood = fin && wt >= 1.5 ? 'happy' : 'neutral';
+      av(BB.Avatar.forCustomer(game.maltoCust), custX, headY + bob, cmood, 0, { noApron: true }, mt + 3);
+      // ----- il banco copre il busto
+      { const cc = v.counter, cg = c.createLinearGradient(0, cy, 0, H); cg.addColorStop(0, cc[0]); cg.addColorStop(1, cc[1]); c.fillStyle = cg; c.fillRect(0, cy, W, H - cy);
+        c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(0, cy, W, 3); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(0, cy + 3, W, 4); }
+      // ----- bicchieri sul banco: saltano a ogni colpo
+      ['biconico', 'pint', 'belgian'].forEach((id, k) => {
+        const def = BB.GLASSES[id]; if (!def) return; const gl = this.mGl[k], kk = (H * 0.085) / (def.H + (def.stem ? def.stem.h : 0));
+        c.save(); c.translate(W * (0.5 + k * 0.07), cy + 6 + gl.y); c.rotate(gl.y < -2 ? Math.sin(mt * 16 + k * 2) * 0.22 : 0);
+        this._glassPath(c, def, kk, 0, ['#f0c25a', '#c9902a'], '#fff', 0, a); c.restore();
+      });
+      // ----- pugno sul banco (solo il banco: nessuno viene colpito) e onde d'urto
+      if (fury > 0.05) {
+        const fx = px + R * 1.85, raised = cy - R * 1.6, slam = cy - R * 0.34, fy = slam + (raised - slam) * ease(1 - this.mFist) + Math.sin(mt * 6) * R * 0.05 * fury;
+        const sk = (BB.Avatar.SKINC && look && typeof BB.Avatar.SKINC[look.skin] === 'string') ? BB.Avatar.SKINC[look.skin] : '#e7b48a';
+        c.save(); c.lineCap = 'round'; c.strokeStyle = sk; c.lineWidth = R * 0.62; c.beginPath(); c.moveTo(px + R * 1.0, headY + R * 1.7); c.lineTo(fx, fy); c.stroke();
+        c.fillStyle = sk; c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = 2; c.beginPath(); c.arc(fx, fy, R * 0.46, 0, 7); c.fill(); c.stroke();
+        c.beginPath(); [-0.2, 0, 0.2].forEach((o) => { c.moveTo(fx + R * o, fy - R * 0.42); c.lineTo(fx + R * o, fy - R * 0.1); }); c.stroke(); c.restore();
+        this.mRing = this.mRing.filter((r) => (r.t += pd) < 0.42);
+        this.mRing.forEach((r) => { c.strokeStyle = 'rgba(255,240,200,' + (0.7 * (1 - r.t / 0.42)) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(fx, cy + 5, R * (0.4 + r.t * 5.2), R * (0.1 + r.t * 0.9), 0, 0, 7); c.stroke(); });
+      }
+      // ----- fumo dalle orecchie
+      if (fury > 0.25 && pd > 0) { this.mSm += pd * 28 * fury; while (this.mSm >= 1) { this.mSm -= 1; const sd = rnd() < 0.5 ? -1 : 1; if (this.mPuffs.length < 70) this.mPuffs.push({ x: px + sd * R * 1.0, y: headY - R * 0.05, vx: sd * (14 + rnd() * 26), vy: -(55 + rnd() * 55), r: R * 0.16, life: 1 }); } }
+      this.mPuffs = this.mPuffs.filter((p) => p.life > 0);
+      this.mPuffs.forEach((p) => { p.x += p.vx * pd; p.y += p.vy * pd; p.r += R * 0.55 * pd; p.life -= pd * 1.15; c.fillStyle = 'rgba(232,232,232,' + (0.6 * Math.max(0, p.life)) + ')'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); });
+      // ----- bolla del cliente: «Una doppio malto!» (si incrina a ogni fumetto e poi esplode)
+      const fs = Math.round(Math.max(15, Math.min(26, W * 0.066))); c.font = '800 ' + fs + 'px ' + FONT;
+      const say = T('malto.say'), bw2 = Math.min(W - 16, c.measureText(say).width + 30), bh2 = fs + 22, bxc = Math.max(bw2 / 2 + 8, Math.min(W - bw2 / 2 - 8, custX)), byc = headY - R * 1.95 - bh2 / 2;
+      if (!fin && tt >= 1.0) {
+        const pop = ease((tt - 1.0) / 0.25), sc = (0.4 + 0.6 * pop) * (1 + 0.1 * this.mBubHit), jx = Math.sin(mt * 80) * this.mBubHit * 5;
+        this.mBox = { x: bxc, y: byc, w: bw2, h: bh2 };
+        c.save(); c.translate(bxc + jx, byc); c.scale(sc, sc);
+        c.fillStyle = '#fffbe8'; c.strokeStyle = '#2a1a0c'; c.lineWidth = 3; this._rr(-bw2 / 2, -bh2 / 2, bw2, bh2, 14); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(-8 + (custX - bxc) * 0.5, bh2 / 2 - 1); c.lineTo(6 + (custX - bxc) * 0.5, bh2 / 2 - 1); c.lineTo((custX - bxc) * 0.6, bh2 / 2 + R * 0.5); c.closePath(); c.fillStyle = '#fffbe8'; c.fill(); c.stroke();
+        c.fillStyle = '#2a1a0c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(say, 0, 1);
+        const cr = Math.floor(this.mPS * 6); c.strokeStyle = 'rgba(40,20,5,0.75)'; c.lineWidth = 2;
+        for (let i = 0; i < cr; i++) { const sx = -bw2 * 0.42 + (i % 6) * bw2 * 0.17, sy = (i % 2 ? -1 : 1) * bh2 * 0.5; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 6, sy * 0.4); c.lineTo(sx - 4, sy * 0.1); c.lineTo(sx + 5, -sy * 0.2); c.stroke(); }
+        c.restore(); c.textBaseline = 'alphabetic';
+      }
+      // ----- fumetti di sapere in volo (dal publican alla bolla)
+      this.mFacts = this.mFacts.filter((f) => f.t < f.dur);
+      this.mFacts.forEach((f) => {
+        f.t += pd; const u = Math.min(1, f.t / f.dur), x0 = px + R * 0.6, y0 = headY - R * 0.3, x1 = bxc, y1 = byc, cx1 = (x0 + x1) / 2, cy1 = Math.min(y0, y1) - H * 0.11;
+        const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx1 + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy1 + u * u * y1;
+        let ff = Math.round(Math.max(16, Math.min(28, W * 0.07))); c.font = '800 ' + ff + 'px ' + FONT; const mw = c.measureText(f.txt).width + 24, lim = W * 0.6; if (mw > lim) { ff = Math.floor(ff * lim / mw); c.font = '800 ' + ff + 'px ' + FONT; }
+        const w = c.measureText(f.txt).width + 24, sc = 0.6 + 0.65 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.5);
+        c.save(); c.translate(x, y); c.rotate(f.rot + u * 0.3); c.scale(sc, sc);
+        c.fillStyle = 'rgba(15,10,5,0.82)'; c.strokeStyle = f.col; c.lineWidth = 3; this._rr(-w / 2, -ff * 0.75, w, ff * 1.5, ff * 0.5); c.fill(); c.stroke();
+        c.fillStyle = f.col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.txt, 0, 1); c.restore(); c.textBaseline = 'alphabetic';
+        if (f.t >= f.dur) { this.mBubHit = 1; sfx('pick'); for (let i = 0; i < 9; i++) { const ang = i * Math.PI * 2 / 9 + rnd() * 0.3; this.mSparks.push({ x: x1, y: y1, a: ang, t: 0 }); } }
+      });
+      this.mSparks = this.mSparks.filter((s) => (s.t += pd) < 0.3);
+      this.mSparks.forEach((s) => { const d = 14 + s.t * 120; c.strokeStyle = 'rgba(255,230,120,' + (1 - s.t / 0.3) + ')'; c.lineWidth = 3; c.beginPath(); c.moveTo(s.x + Math.cos(s.a) * d, s.y + Math.sin(s.a) * d); c.lineTo(s.x + Math.cos(s.a) * (d + 12), s.y + Math.sin(s.a) * (d + 12)); c.stroke(); });
+      // ----- frammenti della bolla esplosa
+      this.mShards = this.mShards.filter((s) => s.life > 0);
+      this.mShards.forEach((s) => { s.vy += 900 * pd; s.x += s.vx * pd; s.y += s.vy * pd; s.r += s.vr * pd; s.life -= pd * 1.4; c.save(); c.globalAlpha = a * Math.max(0, s.life); c.translate(s.x, s.y); c.rotate(s.r); c.fillStyle = '#fffbe8'; c.strokeStyle = '#2a1a0c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-s.s * 0.6, s.s * 0.3); c.lineTo(s.s * 0.1, -s.s * 0.6); c.lineTo(s.s * 0.7, s.s * 0.4); c.closePath(); c.fill(); c.stroke(); c.restore(); });
+      // ----- stordimento: stelline e punti interrogativi sopra la testa (poi la lampadina)
+      if (fin && wt >= 0.15 && wt < 1.7) {
+        const k0 = ease((wt - 0.15) / 0.25) * (1 - ease((wt - 1.45) / 0.25));
+        c.save(); c.globalAlpha = a * k0; c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (let i = 0; i < 4; i++) { const ang = mt * 5 + i * Math.PI / 2, sx = custX + Math.cos(ang) * R * 1.05, sy = headY - R * 1.3 + Math.sin(ang) * R * 0.3;
+          c.font = '800 ' + Math.round(R * (i % 2 ? 0.8 : 0.62)) + 'px ' + FONT; c.fillStyle = i % 2 ? '#ffffff' : '#ffd36a'; c.strokeStyle = 'rgba(30,15,0,0.85)'; c.lineWidth = 3; const ch = i % 2 ? '?' : '★'; c.strokeText(ch, sx, sy); c.fillText(ch, sx, sy); }
+        c.restore();
+      }
+      // ----- lampadina: «Ah, ecco!»
+      if (fin && wt >= 1.5) {
+        const k1 = ease((wt - 1.5) / 0.25), bx = custX, by = headY - R * 1.95, rr = R * 0.42 * (0.4 + 0.6 * k1);
+        const gr = c.createRadialGradient(bx, by, 2, bx, by, R * 1.6); gr.addColorStop(0, 'rgba(255,240,150,' + (0.65 * k1) + ')'); gr.addColorStop(1, 'rgba(255,240,150,0)'); c.fillStyle = gr; c.beginPath(); c.arc(bx, by, R * 1.6, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(255,230,120,' + k1 + ')'; c.lineWidth = 3; for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4 + 0.2; c.beginPath(); c.moveTo(bx + Math.cos(ang) * (rr + 6), by + Math.sin(ang) * (rr + 6)); c.lineTo(bx + Math.cos(ang) * (rr + 6 + R * 0.28 * k1), by + Math.sin(ang) * (rr + 6 + R * 0.28 * k1)); c.stroke(); }
+        c.fillStyle = '#ffe56a'; c.strokeStyle = '#8a6a10'; c.lineWidth = 2; c.beginPath(); c.arc(bx, by - rr * 0.1, rr, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#8c8c92'; c.fillRect(bx - rr * 0.45, by + rr * 0.78, rr * 0.9, rr * 0.5);
+        const af = Math.round(Math.max(15, Math.min(24, W * 0.06))); c.font = '800 ' + af + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,0,0.9)'; c.fillStyle = '#fff2b0';
+        const ay = by - R * 0.95; c.strokeText(T('malto.aha'), Math.max(40, Math.min(W - 40, bx)), ay); c.fillText(T('malto.aha'), Math.max(40, Math.min(W - 40, bx)), ay);
+      }
+      // ----- testi e barra di avanzamento
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.7)'; c.lineJoin = 'round';
+      const my = H * 0.335;
+      if (!fin && tt >= 2.0) {
+        const blink = Math.sin(mt * 9) > -0.3; c.font = '800 ' + Math.round(Math.min(40, W * 0.1)) + 'px ' + FONT; c.fillStyle = blink ? '#ffb347' : '#c9731a'; const t1 = T('malto.alert'); c.strokeText(t1, W / 2, my); c.fillText(t1, W / 2, my);
+        const bw = Math.min(W * 0.6, 240), by2 = my + 14; c.fillStyle = 'rgba(255,255,255,0.22)'; this._rr(W / 2 - bw / 2, by2, bw, 12, 6); c.fill();
+        if (m.taps > 0) { c.fillStyle = '#ffd36a'; this._rr(W / 2 - bw / 2, by2, Math.max(12, bw * m.taps / m.need), 12, 6); c.fill(); }
+      } else if (fin && wt >= 0.8) { c.font = '800 ' + Math.round(Math.min(36, W * 0.09)) + 'px ' + FONT; c.fillStyle = '#7dffa8'; const t2 = T('malto.done'); c.strokeText(t2, W / 2, my); c.fillText(t2, W / 2, my); }
       c.restore();
     }
     addText(text, x, y, color, size) { this.fx.push({ k: 't', text, x, y, color, size: size || 22, age: 0, life: 1.5 }); }
@@ -3474,11 +3677,13 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     const audio = new BB.AudioManager(settings);
     const sensors = new BB.Sensors(g, settings);
     const renderer = new BB.Renderer($('cv'));
+    renderer.sfx = (n) => audio.sfx(n);
     const debug = /debug/.test(g.location.hash || '');
+    if (debug) g.__bb = { game, renderer, save, audio };
     let open = false, sensorsStarted = false, hudTimer = 0, lastT = performance.now(), prevOpen = false;
 
     // ---------- helpers UI ----------
-    const screens = ['scrTut', 'scrShop', 'scrTips', 'scrBoard', 'scrAch', 'scrDaily', 'scrHome', 'scrAvatar', 'scrSettings', 'scrPause', 'scrResult', 'scrVictory', 'scrFail', 'scrDialog', 'scrAd'];
+    const screens = ['scrTut', 'scrShop', 'scrTips', 'scrMalto', 'scrBoard', 'scrAch', 'scrDaily', 'scrHome', 'scrAvatar', 'scrSettings', 'scrPause', 'scrResult', 'scrVictory', 'scrFail', 'scrDialog', 'scrAd'];
     function show(id) { screens.forEach((s) => { $(s).hidden = s !== id; }); }
     function hideAll() { screens.forEach((s) => { $(s).hidden = true; }); }
     let toastT = 0;
@@ -3804,7 +4009,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       renderShop();
     });
     const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-    const achName = (a) => T('ach.fam.' + a.fam) + ' ' + ROMAN[a.tier];
+    const achName = (a) => T('ach.fam.' + a.fam) + (a.fam === 'malto' ? '' : ' ' + ROMAN[a.tier]);
     function renderAch() {
       const M = BB.Meta, done = save.data.meta.ach;
       let s = '<h2>🏆 ' + T('ach.title') + '</h2><div class="coins">' + T('ach.sum', { a: done.length, b: M.ACH.length }) + '</div>';
@@ -4054,6 +4259,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       return m.flow > 0.05 ? [T('rc.restBad'), 'bad'] : [pre + T('rc.cut'), ''];
     }
     function hintText() {
+      if (game.malto && (game.state === 'select' || game.state === 'choose' || game.state === 'play')) { if (game.malto.wait) return ['', '']; if (game.malto.on) return [game.malto.t >= 2.0 ? T('malto.hint') : '', 'bad']; }
       if (game.spill && (game.state === 'select' || game.state === 'choose' || game.state === 'play')) { if (game.spill.wait) return [T('spill.ready'), '']; if (game.spill.on) return [T('spill.hint'), 'bad']; }
       if (game.keg && game.keg.wait && (game.state === 'select' || game.state === 'choose' || game.state === 'play')) return [T('keg.ready'), ''];
       if (game.keg && game.keg.empty && (game.state === 'select' || game.state === 'choose' || game.state === 'play')) return [T('keg.hint'), 'bad'];
@@ -4088,7 +4294,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     game.on('state', (s) => {
       const live = s === 'select' || s === 'choose' || s === 'play' || s === 'settling';
       const playing = live || s === 'paused' || s === 'result' || s === 'levelfail' || s === 'victory';
-      document.body.classList.toggle('keg', !!((game.keg && (game.keg.empty || game.keg.wait)) || (game.spill && (game.spill.on || game.spill.wait))) && live);
+      const maltoOn = !!(game.malto && (game.malto.on || game.malto.wait));
+      document.body.classList.toggle('keg', !!((game.keg && (game.keg.empty || game.keg.wait)) || (game.spill && (game.spill.on || game.spill.wait)) || maltoOn) && live);
+      document.body.classList.toggle('malto', maltoOn && live);
       if (s === 'home') return;
       $('hud').hidden = !playing; $('controls').hidden = !live;
       $('tiltStrip').hidden = !(s === 'play' || s === 'settling');
@@ -4096,7 +4304,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       $('picker').hidden = s !== 'choose'; $('row').hidden = !(s === 'play' || s === 'settling');
       $('order').hidden = !game.order; $('queue').hidden = !(((live) && s !== 'play' && s !== 'settling') || s === 'paused');
       if (s !== 'play') setOpen(false);
-      if (s === 'select' || s === 'choose' || s === 'play') { hideAll(); updateBar(); layoutStrip(); renderQueue(); }
+      if (s === 'select' || s === 'choose' || s === 'play') { hideAll(); updateBar(); layoutStrip(); renderQueue(); if (maltoOn && game.malto.wait && game.malto.waitT >= 3.0) renderMaltoCard(); }
       if (s === 'victory') { $('controls').hidden = true; }
     });
     game.on('customer', (o) => { renderer.newOrder(); updateOrder(o); updateBar(); setOpen(false); });
@@ -4147,7 +4355,26 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
     });
     game.on('spillResume', () => { document.body.classList.remove('keg'); kb.classList.remove('spill', 'go', 'hold'); open = false; renderer.spHold = 0.3; audio.sfx('click'); });
     game.on('kegResume', () => { document.body.classList.remove('keg'); renderer.kegHold = 0.3; audio.sfx('click'); });
-    kb.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.init(); const sp = game.spill; if (sp && (sp.on || sp.wait)) { if (sp.wait) game.spillContinue(); else game.spillTap(); } else if (game.keg && game.keg.wait) game.kegContinue(); else game.kegTap(); });
+    // ---- imprevisto: il cliente del «doppio malto» (livello 3, una sola volta) ----
+    game.on('maltoStart', () => {
+      open = false; pourBtn.classList.remove('on'); audio.setPour(0, 0, 0, 0); document.body.classList.add('keg', 'malto'); renderer.maltoReset();
+      kb.dataset.i = 'malto.btn'; kb.textContent = T('malto.btn'); kb.classList.remove('go', 'spill'); kb.classList.add('malto', 'hold');
+      setTimeout(() => { if (game.malto.on) kb.classList.remove('hold'); }, 2000);
+    });
+    game.on('maltoTap', (e) => { renderer.maltoHit(e.i, e.p); audio.sfx('maltoPunch'); audio.sfx('swoosh'); });
+    game.on('maltoDone', (e) => {
+      kb.classList.add('hold'); renderer.maltoFinal(); audio.sfx('maltoBoom'); updateBar();
+      renderer.addText(T('malto.reward', { n: e.coins }), renderer.W / 2, renderer.H * 0.42, '#ffd36a', 28); renderer.burstCoins(8, renderer.W / 2, renderer.H * 0.45); setTimeout(() => audio.sfx('coin'), 250);
+    });
+    game.on('maltoResume', () => { document.body.classList.remove('keg', 'malto'); kb.classList.remove('malto', 'go', 'hold'); renderer.mHold = 0.3; audio.sfx('click'); hideAll(); updateBar(); renderQueue(); });
+    function renderMaltoCard() { // scheda Beer Tip «Doppio malto: cos'è davvero», poi CONTINUA
+      const m = game.malto; if (!m || !m.wait) return;
+      $('maltoPanel').innerHTML = '<h2>🎓 ' + esc(T('malto.cardTitle')) + '</h2><div class="coins">' + esc(T('malto.reward', { n: m.coins })) + '</div>' +
+        '<div class="tipBody">' + tipBody(T('malto.tip')) + '</div><div class="tipSrc">' + esc(T('malto.src')) + '</div><button class="btn primary" id="maltoGo">' + T('keg.cont') + '</button>';
+      show('scrMalto'); $('scrMalto').scrollTop = 0;
+      $('maltoGo').onclick = () => { click(); game.maltoContinue(); };
+    }
+    kb.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.init(); const ml = game.malto; if (ml && (ml.on || ml.wait)) { if (ml.on) game.maltoTap(); return; } const sp = game.spill; if (sp && (sp.on || sp.wait)) { if (sp.wait) game.spillContinue(); else game.spillTap(); } else if (game.keg && game.keg.wait) game.kegContinue(); else game.kegTap(); });
     game.on('victory', (v) => { setTimeout(() => { renderVictory(v); audio.sfx(v.unlocks.styles.length ? 'unlock' : 'success'); }, 500); });
 
     function renderResult(r) {
@@ -4287,7 +4514,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
       } else { audio.setPour(0, 0, 0, 0); }
       if (game.order && game.state !== 'home') renderer.frame(game, { sign: sensors.mode === 'gyro' ? sign : 1, hints: settings.hints, touch: sensors.mode !== 'gyro' }, dt);
       else { renderer.t += dt; renderer.ctx.clearRect(0, 0, renderer.W, renderer.H); renderer.drawVenue(game.state !== 'home' ? game.venue : BB.LevelManager.venueFor(save.data.session ? save.data.session.level : save.data.progress.level)); if (game.state === 'select' && !(game.session && game.session.bonus)) renderer.drawBarista('neutral'); if (game.state !== 'home' && game.session && game.session.bonus) renderer.drawBonusLogo(); }
-      if (game.state !== 'home') { renderer.drawKegScene(game, dt); try { renderer.drawSpillScene(game, dt); } catch (e) { console.error(e); } }
+      if (game.state !== 'home') { renderer.drawKegScene(game, dt); try { renderer.drawSpillScene(game, dt); } catch (e) { console.error(e); } try { renderer.drawMaltoScene(game, dt); } catch (e) { console.error(e); } }
+      if (game.malto && game.malto.wait && game.malto.waitT >= 3.0 && game.state === 'select' && $('scrMalto').hidden) renderMaltoCard();
       if (game.keg && game.keg.empty && (game.state === 'select' || game.state === 'choose' || game.state === 'play')) { kegAlarmT -= dt; if (kegAlarmT <= 0) { audio.sfx('alarm'); kegAlarmT = 2.2; } }
       renderer.tapSkin = BB.Meta.tap(save); renderer.drawFx(dt);
       requestAnimationFrame(frame);
