@@ -3166,13 +3166,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); height: 32px; }
         c.save(); c.translate(W * (0.5 + k * 0.07), cy + 6 + gl.y); c.rotate(gl.y < -2 ? Math.sin(mt * 16 + k * 2) * 0.22 : 0);
         this._glassPath(c, def, kk, 0, ['#f0c25a', '#c9902a'], '#fff', 0, a); c.restore();
       });
-      // ----- pugno sul banco (solo il banco: nessuno viene colpito) e onde d'urto
+      // ----- onde d'urto sul banco (il pugno è stato tolto)
       if (fury > 0.05) {
-        const fx = px + R * 1.85, raised = cy - R * 1.6, slam = cy - R * 0.34, fy = slam + (raised - slam) * ease(1 - this.mFist) + Math.sin(mt * 6) * R * 0.05 * fury;
-        const sk = (BB.Avatar.SKINC && look && typeof BB.Avatar.SKINC[look.skin] === 'string') ? BB.Avatar.SKINC[look.skin] : '#e7b48a';
-        c.save(); c.lineCap = 'round'; c.strokeStyle = sk; c.lineWidth = R * 0.62; c.beginPath(); c.moveTo(px + R * 1.0, headY + R * 1.7); c.lineTo(fx, fy); c.stroke();
-        c.fillStyle = sk; c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = 2; c.beginPath(); c.arc(fx, fy, R * 0.46, 0, 7); c.fill(); c.stroke();
-        c.beginPath(); [-0.2, 0, 0.2].forEach((o) => { c.moveTo(fx + R * o, fy - R * 0.42); c.lineTo(fx + R * o, fy - R * 0.1); }); c.stroke(); c.restore();
+        const fx = px;
         this.mRing = this.mRing.filter((r) => (r.t += pd) < 0.42);
         this.mRing.forEach((r) => { c.strokeStyle = 'rgba(255,240,200,' + (0.7 * (1 - r.t / 0.42)) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(fx, cy + 5, R * (0.4 + r.t * 5.2), R * (0.1 + r.t * 0.9), 0, 0, 7); c.stroke(); });
       }
